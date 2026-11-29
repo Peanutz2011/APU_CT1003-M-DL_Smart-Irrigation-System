@@ -1,18 +1,26 @@
-# Streamlit dashboard
+# Streamlit dashboard and application entry point
 streamlit
 pandas
 numpy
 matplotlib
 Pillow
+
+# Deep-learning and model loading
 tensorflow
 keras
-scikit-learn
 joblib
+scikit-learn
 
-# Jupyter and model-development tools
+# Notebook environment
 jupyterlab
 seaborn
+
+# Image and YOLO tooling
 opencv-python
-keras-tuner
 ultralytics
+
+# Hyperparameter tuning
+keras-tuner
+
+# Gradient-boosting experiments
 xgboost

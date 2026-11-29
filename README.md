@@ -1,252 +1,286 @@
 # Integrated Multi-Modal Deep Learning Framework for Smart Irrigation System
 
-Traditional irrigation techniques rely on subjective visual inspection and monitoring, leading to limited coverage, inefficient water usage and delayed decision-making. In recent years, the integration of information from various sources are explored by researchers to develop more precise irrigation system. In this project, non-relational datasets were used for water stress image classification and temporal soil moisture prediction to predict irrigation need. 
+This project implements an integrated, multi-modal deep-learning prototype for maize irrigation decisions. It combines a crop-image classifier with a time-series soil-moisture predictor and presents both outputs in a Streamlit dashboard.
 
-An end-to-end deep-learning project for monitoring maize crop conditions and estimating soil moisture. The project combines:
+The dashboard can:
 
-- A CNN image classifier that labels uploaded maize crop images as **Drought** or **Watered**.
-- A 1D CNN-LSTM time-series model that predicts soil moisture from recent sensor telemetry.
-- A Streamlit dashboard that combines both outputs with a configurable moisture threshold to recommend whether irrigation is needed.
-- Jupyter notebooks for data exploration, model development, hyperparameter tuning, evaluation, and YOLO data/model generation.
+- Classify a maize image as **Drought** or **Watered**
+- Predict soil moisture from the latest 24 rows of sensor telemetry
+- Recommend irrigation when the image indicates drought or predicted moisture is below a configurable threshold
+- Display model confidence, the predicted moisture percentage, and the sensor rows used for inference
 
-The main application is in `streamlit_app.py`. It uses the included trained models and preprocessing objects:
+## Project Components
 
-| File | Purpose |
-|---|---|
-| `image_classification_CNN.keras` | Crop image drought/watered classifier |
-| `SM prediction_1D CNN LSTM.keras` | Soil-moisture forecast model |
-| `sensor_scaler.pkl` | Feature scaler for the 24-row sensor lookback |
-| `SM_scaler.pkl` | Target moisture scaler used to restore predicted values |
+| Component | Purpose | Main files |
+|---|---|---|
+| Streamlit application | Upload inputs and run late-fusion inference | [`streamlit_app.py`](streamlit_app.py) |
+| Plant image classifier | Resizes images to `224 x 168` and predicts drought or watered | [`image_classification_CNN.keras`](image_classification_CNN.keras) |
+| Soil-moisture model | Uses a 24-step sensor lookback for CNN-LSTM prediction | [`SM prediction_1D CNN LSTM.keras`](SM%20prediction_1D%20CNN%20LSTM.keras) |
+| Sensor preprocessing | Scales the six model features | [`sensor_scaler.pkl`](sensor_scaler.pkl) |
+| Moisture output scaling | Converts model output back to percentage moisture | [`SM_scaler.pkl`](SM_scaler.pkl) |
+| Model experiments | EDA and alternative image/time-series architectures | `*.ipynb` files |
 
-This project uses two datasets across different tasks:
-
-| Dataset | Modality | Source | Size & Coverage | Reference |
-| :--- | :--- | :--- | :--- | :--- |
-| **Dataset 1 (Plant Stress Images)** | Image | Zenodo (`zenodo.org`) | 5,255 images of drought-stressed and watered maize plants | Banerjee et al. (2024) |
-| **Soil Moisture Prediction Dataset** | Tabular / Time-Series | Mendeley Data (Edge IoT smart irrigation testbed) | 30-minute environmental sensor readings over 20 days | Howlader & Priyanka (2026) |
-
-### 1. Maize Plant Stress Image Dataset (`Dataset 1`)
-* **Source:** [Zenodo](https://zenodo.org/)
-* **Contents:** 5,255 images of drought-stressed and watered maize plants.
-* **Citation:** Banerjee et al. (2024).
-
-### 2. Soil Moisture Prediction Sensor Dataset
-* **Source:** Mendeley Data (collected from a smart home gardening irrigation testbed using an edge IoT platform).
-* **Contents:** Environmental sensor measurements logged at 30-minute intervals over a 20-day collection period for LSTM-based predictive irrigation.
-* **Citation:** Howlader, M. N., & Priyanka, F. T. (2026). *Environmental Sensor Dataset for LSTM-Based Predictive Irrigation in Smart Home Gardening Using Edge IoT*. Mendeley Data.
-
-## Project Features
-
-- Upload a maize crop image in JPG format.
-- Upload sensor telemetry in CSV format.
-- Resize and normalize crop images before CNN inference.
-- Encode the sensor `Time` field as sine and cosine values.
-- Prepare the latest 24 sensor records as a CNN-LSTM lookback window.
-- Recommend irrigation when the crop is classified as drought or the predicted moisture is below 65%.
-- Display the crop classification, model confidence, predicted moisture, and data used for prediction.
-
-## Repository Layout
+## Repository Structure
 
 ```text
 .
-|-- streamlit_app.py                 # Main Streamlit dashboard
-|-- image_classification_CNN.keras   # Trained image classifier
-|-- SM prediction_1D CNN LSTM.keras  # Trained soil-moisture model
-|-- sensor_scaler.pkl                # Fitted sensor feature scaler
-|-- SM_scaler.pkl                    # Fitted moisture target scaler
-|-- Edge_IoT_Predictive_Irrigation_Dataset.csv
-|-- dataset.yaml                     # Example YOLO dataset configuration
-|-- best.pt                          # Trained YOLO weights
-|-- yolov8s.pt                       # YOLOv8 base weights
-|-- runs/detect/train/               # YOLO training results
-|-- roboflow_annotations/            # Roboflow maize detection export
-|-- sample_for app testing/          # Example sensor CSV uploads
-|-- *.ipynb                          # Experiment, training, and EDA notebooks
-|-- archive/                         # Archived experiments and sample Tkinter app
+├── README.md                                 # Project overview, setup, configuration, and usage documentation
+├── requirements.txt                          # Python packages for the dashboard and model-development notebooks
+├── streamlit_app.py                          # Streamlit entry point for image upload, sensor upload, inference, and irrigation decisions
+├── image_classification_CNN.keras            # Trained binary maize crop classifier for drought versus watered states
+├── SM prediction_1D CNN LSTM.keras           # Trained 24-step 1D CNN-LSTM soil-moisture prediction model
+├── sensor_scaler.pkl                         # Fitted feature scaler for the six soil-moisture model inputs
+├── SM_scaler.pkl                             # Fitted target scaler that converts model output back to moisture percentage
+├── soil moisture prediction/
+│   ├── Edge_IoT_Predictive_Irrigation_Dataset.csv
+│   │                                         # 960-row edge-IoT sensor dataset with timestamp, weather, light, moisture, and pump fields
+│   ├── soilmoisture_datasets_EDA.ipynb       # Exploratory data analysis and preprocessing experiments
+│   ├── soilmoisture_multivar_1D-CNN LSTM.ipynb
+│   │                                         # Multivariate 1D CNN-LSTM soil-moisture experiment
+│   ├── soilmoisture_multivar_1D-CNN LSTM with attention.ipynb
+│   │                                         # Attention-enhanced multivariate 1D CNN-LSTM experiment
+│   ├── soilmoisture_multivar_LSTM_v2.ipynb   # Multivariate LSTM comparison model
+│   └── soilmoisture_multivar_XGBoost_v2.ipynb
+│                                             # XGBoost regression comparison model
+├── maize img classification/
+│   ├── maize img classification_CNN.ipynb    # Custom 2D CNN maize drought/watered image classifier
+│   ├── maize img classification_MobileNetV2.ipynb
+│   │                                         # MobileNetV2 transfer-learning maize image classifier
+│   ├── maize img classification_YOLO_CNN.ipynb
+│   │                                         # YOLOv8-assisted maize image preprocessing combined with a CNN classifier
+│   └── YOLO training/
+│       ├── maize_detection_model generator.ipynb
+│       │                                     # Notebook for generating and training a YOLO maize detection model
+│       ├── best.pt                           # Fine-tuned YOLO maize-detection weights
+│       ├── yolov8s.pt                        # Base YOLOv8s pretrained weights used for transfer learning
+│       └── roboflow_annotations/
+│           ├── README.roboflow.txt           # Roboflow export details and dataset provenance
+│           ├── data.yaml                     # YOLO dataset paths, maize class count, and class names
+│           ├── train/                        # YOLO training JPEG images and bounding-box label files
+│           ├── valid/                        # YOLO validation JPEG images and bounding-box label files
+│           ├── test/                         # YOLO test JPEG images and bounding-box label files
+│           ├── train/labels.cache            # Cached Ultralytics metadata for the training split
+│           └── valid/labels.cache            # Cached Ultralytics metadata for the validation split
+└── sample_for app testing/
+    ├── sample_sensor_telemetry.csv            # 24-row-or-longer sensor sample for testing CSV upload and moisture prediction
+    ├── pic_2020-10-14T10_39_39_388Z_000775.jpg
+    │                                         # Example maize crop image for testing crop-image classification
+    ├── pic_2020-10-15T10_10_19_020Z_000575.jpg
+    │                                         # Example maize crop image for testing crop-image classification
+    ├── pic_2020-10-16T10_10_19_105Z_000403.jpg
+    │                                         # Example maize crop image for testing crop-image classification
+    └── pic_2020-10-16T10_10_19_105Z_000485.jpg
+                                              # Example maize crop image for testing crop-image classification
 ```
 
 ## Prerequisites
 
-- Windows 10/11, macOS, or Linux
+- Windows, macOS, or Linux
 - Python 3.10 or 3.11
 - `pip` and `venv`
-- Jupyter Notebook or JupyterLab for the notebooks
-- At least 4 GB RAM; 8 GB or more is recommended
-- A JPG crop image and a CSV containing at least 24 rows for soil-moisture prediction
+- JupyterLab for notebook work
+- A camera image or `.jpg` test image
+- A sensor CSV containing at least 24 records
 
-TensorFlow and the scientific Python packages should be installed in a dedicated virtual environment.
+TensorFlow support varies by operating system and Python version. Python 3.11 is the default recommendation for the supplied environment.
 
-## Installation
+## Setup
 
-1. Open a terminal and change to the project root:
+### 1. Clone and enter the repository
 
 ```powershell
-cd "provide file path..."
+git clone https://github.com/Peanutz2011/APU_CT1003-M-DL_Smart-Irrigation-System.git
+cd APU_CT1003-M-DL_Smart-Irrigation-System
 ```
 
-2. Create a virtual environment:
+### 2. Create a virtual environment
+
+Windows PowerShell:
 
 ```powershell
 py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 
-3. Activate it:
+Windows Command Prompt:
 
-```powershell
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-
-# Windows Command Prompt
+```bat
+py -3.11 -m venv .venv
 .venv\Scripts\activate.bat
+```
 
-# macOS/Linux
+macOS/Linux:
+
+```bash
+python3.11 -m venv .venv
 source .venv/bin/activate
 ```
 
-4. Install the dashboard and notebook dependencies:
+### 3. Install dependencies
 
-```powershell
+```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-```
-
-If TensorFlow installation does not match the active Python version, verify the interpreter with:
-
-```powershell
-python --version
-python -m pip --version
 python -m pip check
 ```
 
-## Environment Variables
-
-The main Streamlit application does not require API keys, secrets, or environment variables.
-
-All model and scaler paths are relative to the project root. Start the application from the project directory so it can load:
-
-```text
-image_classification_CNN.keras
-SM prediction_1D CNN LSTM.keras
-sensor_scaler.pkl
-SM_scaler.pkl
-```
-
-The YOLO notebooks and scripts may use locally stored datasets or Roboflow exports. Configure dataset paths inside the relevant notebook or YAML file when changing the repository location.
+The dependency manifest includes Streamlit, TensorFlow/Keras, pandas, NumPy, Matplotlib, Pillow, scikit-learn, Joblib, JupyterLab, OpenCV, Keras Tuner, Ultralytics, Seaborn, and XGBoost.
 
 ## Running the Dashboard
 
-From the project root, run:
+Start Streamlit from the repository root:
 
-```powershell
+```bash
 streamlit run streamlit_app.py
 ```
 
-Streamlit normally opens a local URL similar to:
+Then open the URL printed by Streamlit, normally `http://localhost:8501`.
 
-```text
-http://localhost:8501
+The application loads the trained models and scalers relative to the process working directory. Start it from the repository root so the following paths resolve correctly:
+
+- `image_classification_CNN.keras`
+- `SM prediction_1D CNN LSTM.keras`
+- `sensor_scaler.pkl`
+- `SM_scaler.pkl`
+
+## Dashboard Usage
+
+1. Upload a maize crop image in `.jpg` format.
+2. Upload a sensor telemetry CSV.
+3. Select **Execute Analysis**.
+4. Review:
+   - Crop class and image-model confidence
+   - Predicted soil-moisture percentage
+   - Irrigation recommendation
+   - The latest 24 processed sensor rows
+
+Irrigation is recommended if either condition is true:
+
+- The crop image is classified as **Drought**
+- Predicted soil moisture is below the configured threshold
+
+The current threshold is `65.0%` and is defined in `streamlit_app.py`:
+
+```python
+MOISTURE_THRESHOLD = 65.0
 ```
 
-### Use the Application
+## Sensor CSV Configuration
 
-1. Upload a maize crop image using the JPG uploader.
-2. Upload a sensor CSV containing at least 24 records.
-3. Select **Execute Analysis**.
-4. Review the irrigation recommendation and the detailed model outputs.
+The dashboard requires these five columns:
 
-The app applies this current rule:
-
-- Irrigation is recommended if the image is classified as **Drought**, or
-- the predicted soil moisture is below **65.0%**.
-
-Change `MOISTURE_THRESHOLD` in `streamlit_app.py` to adjust the moisture threshold.
-
-## Sensor CSV Format
-
-The following columns are required:
-
-| Column | Example | Description |
+| Column | Format | Example |
 |---|---|---|
-| `Soil_Moisture_pct` | `63.7` | Soil moisture percentage |
-| `Time` | `10:30` | Time in `HH:MM` format |
-| `Temperature_C` | `32.8` | Temperature in degrees Celsius |
-| `Humidity_pct` | `66` | Relative humidity percentage |
-| `Light_Intensity` | `822` | Ambient light measurement |
-
-The other columns in the provided dataset, such as `Timestamp`, `Day`, and `Pump_Status`, are optional for this app.
+| `Soil_Moisture_pct` | Numeric percentage | `63.7` |
+| `Time` | `HH:MM` or `H:MM` | `10:30` |
+| `Temperature_C` | Numeric Celsius | `32.8` |
+| `Humidity_pct` | Numeric percentage | `66` |
+| `Light_Intensity` | Numeric value | `822` |
 
 Example:
 
 ```csv
 Timestamp,Day,Time,Temperature_C,Humidity_pct,Soil_Moisture_pct,Light_Intensity,Pump_Status
-20/4/2026 2:00,20,2:00,25,88,63.6,0,0
-4/4/2026 8:30,4,8:30,28.7,73,63.7,583,0
-5/4/2026 15:30,5,15:30,33.2,65,63.7,527,0
+2/4/2026 2:00,2,2:00,25,87,64.6,0,0
+2/4/2026 2:30,2,2:30,25,85,64.5,0,0
 ```
 
-The app converts `Time` to sine/cosine features and uses the final 24 rows of the uploaded CSV as the model lookback. The uploaded rows should therefore place the most recent telemetry last.
+Additional columns are allowed. The app:
 
-Example sensor files are available in `sample_for app testing/`:
+1. Converts `Time` into sine and cosine features
+2. Sorts no data itself, so CSV rows should already be ordered oldest to newest
+3. Selects the final 24 rows as the lookback window
+4. Applies `sensor_scaler.pkl`
+5. Inverts the moisture prediction with `SM_scaler.pkl`
 
-- `sample_sensor_telemetry.csv`
-- `sample_sensor_telemetry_v2.csv`
-- `sample_sensor_telemetry_v3.csv`
+Example test files are in [`sample_for app testing/`](sample_for%20app%20testing/).
 
-## Using the Notebooks
+## Data and Datasets
 
-Start Jupyter from the project root:
+### Maize plant-stress images
 
-```powershell
+The image notebooks use maize plant images labelled as **drought** or **watered**. The source cited in the notebooks is Zenodo dataset `10991581`.
+
+Image experiments include:
+
+- [`maize img classification_CNN.ipynb`](maize%20img%20classification/maize%20img%20classification_CNN.ipynb): custom 2D CNN
+- [`maize img classification_MobileNetV2.ipynb`](maize%20img%20classification/maize%20img%20classification_MobileNetV2.ipynb): MobileNetV2 baseline
+- [`maize img classification_YOLO_CNN.ipynb`](maize%20img%20classification/maize%20img%20classification_YOLO_CNN.ipynb): YOLOv8-assisted preprocessing plus CNN
+
+The YOLO export under [`maize img classification/YOLO training/roboflow_annotations/`](maize%20img%20classification/YOLO%20training/roboflow_annotations/) contains 64 annotated images, train/validation/test splits, labels in YOLO format, and [`data.yaml`](maize%20img%20classification/YOLO%20training/roboflow_annotations/data.yaml).
+
+### Soil-moisture telemetry
+
+[`Edge_IoT_Predictive_Irrigation_Dataset.csv`](soil%20moisture%20prediction/Edge_IoT_Predictive_Irrigation_Dataset.csv) contains 960 rows and eight columns. The sensor-data notebooks cover EDA, univariate and multivariate LSTM/CNN-LSTM models, attention, and XGBoost comparisons.
+
+## Notebook Usage
+
+Start JupyterLab from the repository root:
+
+```bash
 jupyter lab
 ```
 
-Useful notebook groups include:
+Choose the virtual environment's Python kernel. The notebooks use paths that may be written for their original workspace, so update dataset or model paths inside the relevant notebook if the repository is moved.
 
-- `soilmoisture_datasets_EDA.ipynb` - soil-moisture dataset preparation and exploration.
-- `soilmoisture_multivar_1D-CNN LSTM.ipynb` - multivariate 1D CNN-LSTM modelling.
-- `soilmoisture_multivar_1D-CNN LSTM with attention.ipynb` - attention-based variant.
-- `maize img classification_CNN.ipynb` - maize image CNN experiments.
-- `maize_detection_model generator.ipynb` - YOLO maize detection model workflow.
-- `generate_yoloimages.ipynb` - YOLO image/data preparation workflow.
+## Configuration
 
-Open a notebook and select a Python kernel associated with the project virtual environment.
+There are no required environment variables or API keys for the dashboard.
 
-## Running Utility Scripts
+Application settings are currently code-based:
 
-The image dimension helper can be run after updating `DATA_ROOT` and `folder_path` in `checkfilesize.py`:
+| Setting | Location | Default |
+|---|---|---|
+| Irrigation moisture threshold | `streamlit_app.py` | `65.0%` |
+| Sensor lookback length | `streamlit_app.py` | `24` rows |
+| Image input size | `streamlit_app.py` | `224 x 168` |
+| CNN class mapping | `streamlit_app.py` | `>= 0.5` = Watered; otherwise Drought |
+| Model/scaler paths | `streamlit_app.py` | Relative to repository root |
 
-```powershell
-python checkfilesize.py
-```
-
-The Tkinter demonstration in `archive/app.py` is not part of the irrigation dashboard:
-
-```powershell
-python archive/app.py
-```
+Change these values before running if the trained models or decision rule require different settings.
 
 ## Troubleshooting
 
-### Model or scaler file not found
+### TensorFlow cannot import or load
 
-Run the dashboard from the project root. TensorFlow model loading and `joblib` scaler loading use relative paths.
+Verify the active interpreter and package compatibility:
 
-### CSV format error
-
-Ensure the required five columns exist and that `Time` uses `H:MM` or `HH:MM`, for example `8:30` or `10:30`. The file must contain at least 24 rows.
-
-### Image upload error
-
-The uploader accepts `.jpg` only. JPEG files using another filename extension should be saved with a `.jpg` extension.
-
-### TensorFlow or package import error
-
-Confirm that the virtual environment is activated and that TensorFlow, Streamlit, pandas, NumPy, Pillow, scikit-learn, and joblib are installed in that environment:
-
-```powershell
-python -m pip show tensorflow streamlit pandas numpy pillow scikit-learn joblib
+```bash
+python --version
+python -m pip show tensorflow keras
+python -m pip check
 ```
 
-### Streamlit reports missing input
+Use an activated virtual environment and Python 3.10 or 3.11.
 
-Upload both an image and a sensor CSV before selecting **Execute Analysis**.
+### Model or scaler file is not found
+
+Run:
+
+```bash
+streamlit run streamlit_app.py
+```
+
+from the repository root. Relative model and scaler paths are resolved from the current working directory.
+
+### Missing required CSV column
+
+The CSV must contain `Soil_Moisture_pct`, `Time`, `Temperature_C`, `Humidity_pct`, and `Light_Intensity`. `Timestamp`, `Day`, and `Pump_Status` are optional for dashboard inference.
+
+### Insufficient telemetry
+
+Provide at least 24 rows. The app uses the last 24 records and assumes that the newest record is the final row.
+
+### Image upload is rejected
+
+The dashboard uploader accepts `.jpg` files only. Convert another image format to JPEG before uploading.
+
+### Inference fails after upload
+
+Confirm that:
+
+- Both image and CSV are uploaded
+- Numeric sensor columns contain only numeric values
+- `Time` values follow `H:MM` or `HH:MM`
+- The CSV has at least 24 rows
+- All model and scaler files are present in the repository root
