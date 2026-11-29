@@ -18,6 +18,23 @@ The main application is in `streamlit_app.py`. It uses the included trained mode
 | `sensor_scaler.pkl` | Feature scaler for the 24-row sensor lookback |
 | `SM_scaler.pkl` | Target moisture scaler used to restore predicted values |
 
+This project uses two datasets across different tasks:
+
+| Dataset | Modality | Source | Size & Coverage | Reference |
+| :--- | :--- | :--- | :--- | :--- |
+| **Dataset 1 (Plant Stress Images)** | Image | Zenodo (`zenodo.org`) | 5,255 images of drought-stressed and watered maize plants | Banerjee et al. (2024) |
+| **Soil Moisture Prediction Dataset** | Tabular / Time-Series | Mendeley Data (Edge IoT smart irrigation testbed) | 30-minute environmental sensor readings over 20 days | Howlader & Priyanka (2026) |
+
+### 1. Maize Plant Stress Image Dataset (`Dataset 1`)
+* **Source:** [Zenodo](https://zenodo.org/)
+* **Contents:** 5,255 images of drought-stressed and watered maize plants.
+* **Citation:** Banerjee et al. (2024).
+
+### 2. Soil Moisture Prediction Sensor Dataset
+* **Source:** Mendeley Data (collected from a smart home gardening irrigation testbed using an edge IoT platform).
+* **Contents:** Environmental sensor measurements logged at 30-minute intervals over a 20-day collection period for LSTM-based predictive irrigation.
+* **Citation:** Howlader, M. N., & Priyanka, F. T. (2026). *Environmental Sensor Dataset for LSTM-Based Predictive Irrigation in Smart Home Gardening Using Edge IoT*. Mendeley Data.
+
 ## Project Features
 
 - Upload a maize crop image in JPG format.
