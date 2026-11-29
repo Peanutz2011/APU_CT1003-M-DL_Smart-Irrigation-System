@@ -1,0 +1,18 @@
+# Streamlit dashboard
+streamlit
+pandas
+numpy
+matplotlib
+Pillow
+tensorflow
+keras
+scikit-learn
+joblib
+
+# Jupyter and model-development tools
+jupyterlab
+seaborn
+opencv-python
+keras-tuner
+ultralytics
+xgboost
